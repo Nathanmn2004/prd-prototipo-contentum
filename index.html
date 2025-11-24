@@ -1,0 +1,1882 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Contentum - Protótipo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #060712;
+      --bg-elevated: #0c0f1f;
+      --bg-soft: #12152a;
+      --accent: #6366f1;
+      --accent-soft: rgba(99, 102, 241, 0.12);
+      --accent-strong: #4f46e5;
+      --border: #1f2937;
+      --text: #f9fafb;
+      --text-soft: #9ca3af;
+      --danger: #f97373;
+      --success: #22c55e;
+      --warning: #facc15;
+      --radius-lg: 16px;
+      --radius-md: 10px;
+      --shadow-soft: 0 18px 45px rgba(0, 0, 0, 0.45);
+      --transition-fast: 0.18s ease-out;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #111827 0, #020617 40%, #020617 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .app {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ========= SIDEBAR ========= */
+
+    .sidebar {
+      width: 250px;
+      background: rgba(15, 23, 42, 0.96);
+      border-right: 1px solid rgba(148, 163, 184, 0.14);
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      backdrop-filter: blur(18px);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 12px;
+      background: radial-gradient(circle at 20% 0%, #a855f7, #6366f1 40%, #0ea5e9 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+      box-shadow: 0 0 18px rgba(99, 102, 241, 0.8);
+    }
+
+    .logo-text-primary {
+      font-weight: 600;
+      font-size: 18px;
+    }
+
+    .logo-text-secondary {
+      font-size: 11px;
+      color: var(--text-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+    }
+
+    .nav-section-title {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-soft);
+      margin: 6px 0 10px;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 18px;
+    }
+
+    .nav-item {
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-soft);
+      font-size: 14px;
+      padding: 7px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast),
+        border-color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .nav-item:hover {
+      background: rgba(51, 65, 85, 0.4);
+      transform: translateX(1px);
+    }
+
+    .nav-item.active {
+      background: var(--accent-soft);
+      border-color: rgba(129, 140, 248, 0.6);
+      color: var(--text);
+      box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.4);
+    }
+
+    .nav-icon {
+      width: 18px;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      font-size: 11px;
+      color: var(--text-soft);
+      border-top: 1px solid rgba(31, 41, 55, 0.9);
+      padding-top: 12px;
+    }
+
+    /* ========= MAIN ========= */
+
+    .main {
+      flex: 1;
+      padding: 18px 24px 24px;
+      overflow: auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .topbar-title {
+      font-size: 18px;
+      font-weight: 500;
+    }
+
+    .topbar-subtitle {
+      font-size: 13px;
+      color: var(--text-soft);
+    }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.88);
+      border-radius: 999px;
+      padding: 4px 10px 4px 4px;
+      border: 1px solid rgba(51, 65, 85, 0.8);
+    }
+
+    .user-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 20% 0%, #6366f1, #14b8a6 80%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .user-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .user-name {
+      font-size: 13px;
+    }
+
+    .user-role {
+      font-size: 11px;
+      color: var(--text-soft);
+    }
+
+    /* ========= CARDS / GRID ========= */
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: linear-gradient(145deg, #020617, #020617);
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      padding: 14px 14px 12px;
+      box-shadow: var(--shadow-soft);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: -30%;
+      opacity: 0.12;
+      background: radial-gradient(circle at top left, #4f46e5, transparent 60%);
+      pointer-events: none;
+    }
+
+    .card-header {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .card-subtitle {
+      font-size: 11px;
+      color: var(--text-soft);
+    }
+
+    .chip {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      color: var(--text-soft);
+    }
+
+    .chip-primary {
+      border-color: rgba(129, 140, 248, 0.9);
+      background: rgba(79, 70, 229, 0.15);
+      color: #c7d2fe;
+    }
+
+    .card-body {
+      position: relative;
+      z-index: 1;
+      font-size: 13px;
+      color: var(--text-soft);
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .pill {
+      background: rgba(31, 41, 55, 0.9);
+      border-radius: 999px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      padding: 2px 8px;
+      font-size: 11px;
+      color: var(--text-soft);
+      white-space: nowrap;
+    }
+
+    .pill-strong {
+      border-color: rgba(129, 140, 248, 0.9);
+      color: #c7d2fe;
+    }
+
+    /* ========= PÁGINAS ========= */
+
+    .page {
+      display: none;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    .section-description {
+      font-size: 13px;
+      color: var(--text-soft);
+      margin-bottom: 12px;
+    }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    .table th,
+    .table td {
+      padding: 8px 6px;
+      text-align: left;
+      border-bottom: 1px solid rgba(31, 41, 55, 0.9);
+    }
+
+    .table th {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-soft);
+    }
+
+    .status-pill {
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 11px;
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .status-Gerado {
+      border-color: rgba(148, 163, 184, 0.8);
+      color: #e5e7eb;
+    }
+
+    .status-Aprovado {
+      border-color: rgba(34, 197, 94, 0.8);
+      color: #bbf7d0;
+      background: rgba(22, 163, 74, 0.15);
+    }
+
+    .status-Publicado {
+      border-color: rgba(56, 189, 248, 0.8);
+      color: #bae6fd;
+      background: rgba(8, 47, 73, 0.7);
+    }
+
+    .btn {
+      border-radius: 999px;
+      border: 1px solid transparent;
+      font-size: 13px;
+      padding: 6px 14px;
+      cursor: pointer;
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text);
+      transition: background var(--transition-fast), transform var(--transition-fast),
+        border-color var(--transition-fast), box-shadow var(--transition-fast);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      border-color: rgba(129, 140, 248, 0.8);
+      box-shadow: 0 12px 25px rgba(79, 70, 229, 0.4);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 16px 35px rgba(79, 70, 229, 0.6);
+    }
+
+    .btn-ghost {
+      border-color: rgba(55, 65, 81, 0.8);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(15, 23, 42, 0.8);
+    }
+
+    .btn-sm {
+      font-size: 12px;
+      padding: 4px 10px;
+    }
+
+    .btn-icon {
+      width: 18px;
+      text-align: center;
+    }
+
+    .field-group {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 13px;
+    }
+
+    .field label {
+      color: var(--text-soft);
+      font-size: 12px;
+    }
+
+    .input,
+    .select,
+    .textarea {
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 10px;
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      padding: 6px 9px;
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast),
+        background var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+
+    .input:focus,
+    .select:focus,
+    .textarea:focus {
+      border-color: rgba(129, 140, 248, 0.9);
+      box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.6);
+      background: rgba(15, 23, 42, 1);
+      transform: translateY(-0.5px);
+    }
+
+    .page-section {
+      margin-bottom: 18px;
+    }
+
+    /* ========= DETALHES / MODAL ========= */
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.86);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      backdrop-filter: blur(6px);
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal {
+      background: #020617;
+      border-radius: 18px;
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      padding: 16px 16px 14px;
+      max-width: 840px;
+      width: 100%;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
+      max-height: 90vh;
+      overflow: auto;
+      position: relative;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .modal-close {
+      border-radius: 999px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: rgba(15, 23, 42, 0.9);
+      width: 26px;
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+      color: var(--text-soft);
+    }
+
+    .modal-close:hover {
+      background: rgba(30, 64, 175, 0.6);
+      color: var(--text);
+      border-color: rgba(129, 140, 248, 0.8);
+    }
+
+    .content-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-soft);
+      margin-bottom: 8px;
+    }
+
+    .content-body {
+      display: grid;
+      grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.3fr);
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .content-box {
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 12px;
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      padding: 10px;
+    }
+
+    .content-box-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-soft);
+      margin-bottom: 6px;
+    }
+
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .score-item {
+      background: rgba(15, 23, 42, 1);
+      border-radius: 10px;
+      padding: 6px;
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      font-size: 11px;
+    }
+
+    .score-label {
+      color: var(--text-soft);
+    }
+
+    .score-value {
+      font-weight: 500;
+      font-size: 13px;
+    }
+
+    /* ========= MÉTRICAS ========= */
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+
+    .metric-card {
+      background: rgba(15, 23, 42, 0.95);
+      border-radius: 14px;
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      padding: 10px;
+      font-size: 12px;
+    }
+
+    .metric-label {
+      color: var(--text-soft);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+
+    .metric-value {
+      font-size: 18px;
+      font-weight: 500;
+    }
+
+    .metric-trend {
+      font-size: 11px;
+      margin-top: 2px;
+    }
+
+    .metric-trend.positive {
+      color: var(--success);
+    }
+
+    .metric-trend.negative {
+      color: var(--danger);
+    }
+
+    .metrics-bar-chart {
+      margin-top: 10px;
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 12px;
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      padding: 10px;
+      font-size: 11px;
+    }
+
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .bar-label {
+      width: 72px;
+      color: var(--text-soft);
+    }
+
+    .bar-track {
+      flex: 1;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(31, 41, 55, 0.9);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #4f46e5, #06b6d4);
+      transform-origin: left;
+      transition: transform 0.4s ease-out;
+    }
+
+    .bar-value {
+      width: 36px;
+      text-align: right;
+    }
+
+    /* ========= RESPONSIVO ========= */
+
+    @media (max-width: 900px) {
+      .sidebar {
+        display: none;
+      }
+
+      .main {
+        padding: 12px 10px 16px;
+      }
+
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .content-body {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="logo-icon">C</div>
+        <div>
+          <div class="logo-text-primary">Contentum</div>
+          <div class="logo-text-secondary">GEO Content Engine</div>
+        </div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-title">Visão Geral</div>
+        <div class="nav-list">
+          <button class="nav-item active" data-page="home">
+            <span class="nav-icon">🏠</span>
+            <span>Home</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-title">Produção</div>
+        <div class="nav-list">
+          <button class="nav-item" data-page="generate">
+            <span class="nav-icon">✨</span>
+            <span>Gerar Conteúdo</span>
+          </button>
+          <button class="nav-item" data-page="publications">
+            <span class="nav-icon">📚</span>
+            <span>Publicações</span>
+          </button>
+          <button class="nav-item" data-page="approvals">
+            <span class="nav-icon">✅</span>
+            <span>Aprovações</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-title">Marca & Dados</div>
+        <div class="nav-list">
+          <button class="nav-item" data-page="brandIdentity">
+            <span class="nav-icon">🎨</span>
+            <span>Identidade da Marca</span>
+          </button>
+          <button class="nav-item" data-page="metrics">
+            <span class="nav-icon">📈</span>
+            <span>Métricas</span>
+          </button>
+          <button class="nav-item" data-page="settings">
+            <span class="nav-icon">⚙️</span>
+            <span>Configurações</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div>Ambiente: <strong>Sandbox</strong></div>
+        <div style="margin-top: 2px;">Versão protótipo • v0.1</div>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <div class="topbar-title" id="topbar-title">Home</div>
+          <div class="topbar-subtitle">
+            Visualize o fluxo completo: criação → GEO → aprovação → publicação → métricas.
+          </div>
+        </div>
+        <div class="user-pill">
+          <div class="user-avatar">N</div>
+          <div class="user-info">
+            <div class="user-name">Nathan (Demo)</div>
+            <div class="user-role">Founder • Contentum</div>
+          </div>
+        </div>
+      </header>
+
+      <!-- PAGE: HOME -->
+      <section class="page active" id="page-home">
+        <div class="grid">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Resumo da Marca</div>
+                <div class="card-subtitle">Perfil editorial detectado pelo Onboarding</div>
+              </div>
+              <span class="chip chip-primary">BrandProfileAgent</span>
+            </div>
+            <div class="card-body" id="brand-summary"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Status do Pipeline</div>
+                <div class="card-subtitle">Geração → GEO → Aprovação → Publicação</div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="pill-row" id="pipeline-status">
+                <!-- preenchido via JS -->
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Métricas Recentes</div>
+                <div class="card-subtitle">Resumo das últimas 4 semanas</div>
+              </div>
+              <span class="chip">InsightsAgent</span>
+            </div>
+            <div class="card-body" id="metrics-summary"></div>
+          </div>
+        </div>
+
+        <div class="page-section">
+          <div class="section-title">Últimos conteúdos gerados</div>
+          <div class="section-description">
+            Conteúdos em diferentes plataformas, com status de aprovação e publicação.
+          </div>
+          <table class="table" id="home-latest-table">
+            <thead>
+              <tr>
+                <th>Plataforma</th>
+                <th>Título</th>
+                <th>Status</th>
+                <th>Data</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- PAGE: GERAR CONTEÚDO -->
+      <section class="page" id="page-generate">
+        <div class="page-section">
+          <div class="section-title">Gerar Conteúdo</div>
+          <div class="section-description">
+            Escolha o tipo, plataforma, objetivo e CTA. O Contentum irá acionar o
+            <strong>ContentGeneratorAgent</strong> + pipeline GEO (simulação).
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Briefing Rápido</div>
+              <div class="card-subtitle">O mínimo necessário para gerar uma boa primeira versão.</div>
+            </div>
+            <span class="chip">FR4 • Geração</span>
+          </div>
+          <div class="card-body">
+            <div class="field-group">
+              <div class="field">
+                <label for="tipo-conteudo">Tipo de conteúdo</label>
+                <select id="tipo-conteudo" class="select">
+                  <option>Post LinkedIn</option>
+                  <option>Carrossel Instagram</option>
+                  <option>Blog Curto</option>
+                  <option>Newsletter</option>
+                  <option>Roteiro Vídeo Curto (v2)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="plataforma">Plataforma</label>
+                <select id="plataforma" class="select">
+                  <option>LinkedIn</option>
+                  <option>Instagram</option>
+                  <option>TikTok</option>
+                  <option>YouTube Shorts</option>
+                  <option>Newsletter</option>
+                  <option>Blog</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="objetivo">Objetivo do conteúdo</label>
+                <input id="objetivo" class="input" placeholder="Ex: gerar leads para diagnóstico gratuito" />
+              </div>
+              <div class="field">
+                <label for="cta">CTA</label>
+                <input id="cta" class="input" placeholder="Ex: envie 'diagnóstico' no direct" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="brief">Contexto adicional (opcional)</label>
+              <textarea id="brief" class="textarea"
+                placeholder="Ex: público-alvo, dores específicas, oferta, campanha ativa..."></textarea>
+            </div>
+
+            <div style="display: flex; gap: 8px; margin-top: 12px;">
+              <button class="btn btn-primary" id="btn-gerar">
+                <span class="btn-icon">⚡</span>
+                <span>Gerar Versão</span>
+              </button>
+              <button class="btn btn-ghost btn-sm" id="btn-refinar-geo" disabled>
+                <span class="btn-icon">🧠</span>
+                <span>Refinar com GEO</span>
+              </button>
+              <button class="btn btn-ghost btn-sm" id="btn-salvar-rascunho" disabled>
+                💾 Salvar rascunho
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid" style="margin-top: 14px;">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Versão Original</div>
+                <div class="card-subtitle">Gerada pelo ContentGeneratorAgent</div>
+              </div>
+              <span class="chip">Draft v1</span>
+            </div>
+            <div class="card-body">
+              <textarea id="conteudo-original" class="textarea"
+                placeholder="O conteúdo gerado aparecerá aqui..."></textarea>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Versão GEO</div>
+                <div class="card-subtitle">
+                  Otimizada pela pipeline: storytelling, clareza, persuasão, tom & setor.
+                </div>
+              </div>
+              <span class="chip">GEO Layer</span>
+            </div>
+            <div class="card-body">
+              <textarea id="conteudo-geo" class="textarea"
+                placeholder="Clique em 'Refinar com GEO' para simular a otimização..."></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE: PUBLICAÇÕES -->
+      <section class="page" id="page-publications">
+        <div class="page-section">
+          <div class="section-title">Minhas Publicações</div>
+          <div class="section-description">
+            Histórico por plataforma, com status <strong>Gerado</strong>, <strong>Aprovado</strong> e
+            <strong>Publicado</strong>.
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;">
+          <button class="btn btn-ghost btn-sm filter-btn active" data-filter="all">
+            Todas
+          </button>
+          <button class="btn btn-ghost btn-sm filter-btn" data-filter="LinkedIn">
+            LinkedIn
+          </button>
+          <button class="btn btn-ghost btn-sm filter-btn" data-filter="Instagram">
+            Instagram
+          </button>
+          <button class="btn btn-ghost btn-sm filter-btn" data-filter="TikTok">
+            TikTok
+          </button>
+          <button class="btn btn-ghost btn-sm filter-btn" data-filter="YouTube Shorts">
+            Shorts
+          </button>
+          <button class="btn btn-ghost btn-sm filter-btn" data-filter="Newsletter">
+            Newsletter
+          </button>
+          <button class="btn btn-ghost btn-sm filter-btn" data-filter="Blog">
+            Blog
+          </button>
+        </div>
+
+        <table class="table" id="publications-table">
+          <thead>
+            <tr>
+              <th>Plataforma</th>
+              <th>Título</th>
+              <th>Status</th>
+              <th>Data</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </section>
+
+      <!-- PAGE: APROVAÇÕES -->
+      <section class="page" id="page-approvals">
+        <div class="page-section">
+          <div class="section-title">Aprovações Pendentes</div>
+          <div class="section-description">
+            Conteúdos que aguardam o tomador de decisão: aprovar, reprovar, editar ou pedir nova
+            versão.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Fila de Aprovação</div>
+              <div class="card-subtitle">Fluxo simplificado (simulação).</div>
+            </div>
+            <span class="chip">FR6 • Aprovações</span>
+          </div>
+          <div class="card-body">
+            <table class="table" id="approvals-table">
+              <thead>
+                <tr>
+                  <th>Plataforma</th>
+                  <th>Título</th>
+                  <th>Status</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE: IDENTIDADE DA MARCA -->
+      <section class="page" id="page-brandIdentity">
+        <div class="page-section">
+          <div class="section-title">Identidade da Marca</div>
+          <div class="section-description">
+            Combinação do <strong>BrandProfileAgent</strong> com ajustes manuais do
+            <strong>Editor Persona Engine</strong>.
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Perfil da Empresa</div>
+                <div class="card-subtitle">Dados puxados do onboarding inteligente.</div>
+              </div>
+              <span class="chip">FR2 • Onboarding</span>
+            </div>
+            <div class="card-body" id="brand-identity-main"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Configuração Editorial</div>
+                <div class="card-subtitle">Editor Persona Engine</div>
+              </div>
+              <span class="chip">FR3 • Editorial</span>
+            </div>
+            <div class="card-body">
+              <div class="field">
+                <label>Tom de voz</label>
+                <textarea class="textarea" id="editor-tone" rows="3"></textarea>
+              </div>
+              <div class="field">
+                <label>Objetivos principais</label>
+                <textarea class="textarea" id="editor-objectives" rows="3"></textarea>
+              </div>
+              <div class="field-group">
+                <div class="field">
+                  <label>Plataformas foco</label>
+                  <input class="input" id="editor-platforms" placeholder="LinkedIn, Instagram, Newsletter..." />
+                </div>
+                <div class="field">
+                  <label>Frequência ideal</label>
+                  <input class="input" id="editor-frequency" placeholder="Ex: 5x por semana" />
+                </div>
+              </div>
+              <button class="btn btn-primary btn-sm" id="btn-save-editorial">
+                💾 Salvar configurações editoriais (mock)
+              </button>
+              <div id="editor-save-feedback" style="font-size: 11px; color: var(--text-soft); margin-top: 4px;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE: MÉTRICAS -->
+      <section class="page" id="page-metrics">
+        <div class="page-section">
+          <div class="section-title">Dashboard de Métricas</div>
+          <div class="section-description">
+            Alcance, engajamento, melhor plataforma e evolução semanal (dados mockados).
+          </div>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-card" id="metric-totalReach"></div>
+          <div class="metric-card" id="metric-engagement"></div>
+          <div class="metric-card" id="metric-bestPlatform"></div>
+          <div class="metric-card" id="metric-weekly"></div>
+        </div>
+
+        <div class="metrics-bar-chart">
+          <div style="margin-bottom: 6px; display: flex; justify-content: space-between;">
+            <span>Métricas por plataforma (mock)</span>
+            <span style="color: var(--text-soft);">Últimos 30 dias</span>
+          </div>
+          <div id="metrics-bars"></div>
+        </div>
+      </section>
+
+      <!-- PAGE: CONFIGURAÇÕES -->
+      <section class="page" id="page-settings">
+        <div class="page-section">
+          <div class="section-title">Configurações</div>
+          <div class="section-description">
+            Dados da empresa, integrações sociais e (futuro) informações de cobrança.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Empresa & Conta</div>
+              <div class="card-subtitle">Dados básicos.</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="field-group">
+              <div class="field">
+                <label>Nome da empresa</label>
+                <input class="input" value="Agência XYZ (mock)" />
+              </div>
+              <div class="field">
+                <label>Website</label>
+                <input class="input" value="https://suaempresa.com" />
+              </div>
+            </div>
+            <div class="field-group">
+              <div class="field">
+                <label>Contato principal</label>
+                <input class="input" value="contato@suaempresa.com" />
+              </div>
+              <div class="field">
+                <label>Fuso horário</label>
+                <input class="input" value="America/Fortaleza" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: 12px;">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Integrações</div>
+              <div class="card-subtitle">Tokens criptografados (simulação).</div>
+            </div>
+            <span class="chip">SocialIntegrations</span>
+          </div>
+          <div class="card-body">
+            <div class="field-group">
+              <div class="field">
+                <label>LinkedIn</label>
+                <input class="input" placeholder="Token/API Key (mock)" />
+              </div>
+              <div class="field">
+                <label>Instagram</label>
+                <input class="input" placeholder="Token/API Key (mock)" />
+              </div>
+              <div class="field">
+                <label>Newsletter (ex: MailerLite)</label>
+                <input class="input" placeholder="Token/API Key (mock)" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL DETALHES CONTEÚDO -->
+  <div class="modal-backdrop" id="details-modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title" id="modal-title">Título do conteúdo</div>
+          <div class="content-meta" id="modal-meta"></div>
+        </div>
+        <button class="modal-close" id="modal-close">×</button>
+      </div>
+      <div class="content-body">
+        <div class="content-box">
+          <div class="content-box-title">Versão Final / Publicada</div>
+          <div id="modal-content-text" style="white-space: pre-line; font-size: 13px;"></div>
+        </div>
+        <div>
+          <div class="content-box">
+            <div class="content-box-title">Scorecard PME (mock)</div>
+            <div id="modal-scorecard"></div>
+          </div>
+          <div class="content-box" style="margin-top: 8px;">
+            <div class="content-box-title">Ações rápidas</div>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+              <button class="btn btn-ghost btn-sm">📄 Duplicar para outra plataforma</button>
+              <button class="btn btn-ghost btn-sm">✨ Gerar nova versão</button>
+              <button class="btn btn-primary btn-sm">📤 Publicar novamente</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ================== MOCK DATA ==================
+
+    const BRAND_PROFILE = {
+      name: "Contentum Demo - Agência de Marketing XYZ",
+      website: "https://suaempresa.com",
+      instagram: "@suaempresa",
+      icp: "PMEs de serviços (saúde, educação, consultorias) com ticket médio entre R$ 500 e R$ 5.000.",
+      toneOfVoice:
+        "Profissional, direto, com leveza e proximidade. Evita jargões em excesso.",
+      objectives:
+        "Aumentar autoridade, gerar demanda recorrente e nutrir relacionamento com leads.",
+      pillars: [
+        "Educação/Conteúdo de valor",
+        "Prova social e cases",
+        "Bastidores e marca humana",
+        "Ofertas e lançamentos",
+      ],
+    };
+
+    let CONTENT_ITEMS = [
+      {
+        id: "1",
+        title: "Por que PMEs travam na produção de conteúdo?",
+        platform: "LinkedIn",
+        status: "Publicado",
+        date: "2025-11-20",
+        snippet:
+          "A maioria das PMEs não tem processo nem tempo para se manter consistente...",
+        objective: "Educar sobre importância da consistência",
+        cta: "Comente qual é seu maior desafio hoje",
+        geoScore: {
+          clarity: 8.5,
+          relevance: 9,
+          engagement: 8,
+          ctaStrength: 7.5,
+          risk: 2,
+        },
+      },
+      {
+        id: "2",
+        title: "3 erros que fazem seu Instagram não converter",
+        platform: "Instagram",
+        status: "Aprovado",
+        date: "2025-11-22",
+        snippet:
+          "Você posta todo dia mas não sente que as pessoas avançam na jornada...",
+        objective: "Gerar leads para diagnóstico",
+        cta: "Envie ‘diagnóstico’ no direct para um raio-x gratuito",
+        geoScore: {
+          clarity: 8.2,
+          relevance: 8.8,
+          engagement: 8.9,
+          ctaStrength: 8.1,
+          risk: 3,
+        },
+      },
+      {
+        id: "3",
+        title: "Checklist de conteúdo para PMEs B2B",
+        platform: "Blog",
+        status: "Gerado",
+        date: "2025-11-23",
+        snippet:
+          "Se você vende para empresas, precisa de um funil de conteúdo que eduque e qualifique...",
+        objective: "Nutrir leads atuais",
+        cta: "Baixe o checklist completo no link",
+        geoScore: {
+          clarity: 7.8,
+          relevance: 8.4,
+          engagement: 7.2,
+          ctaStrength: 7.5,
+          risk: 1,
+        },
+      },
+    ];
+
+    const METRICS = {
+      totalReach: 123450,
+      avgEngagementRate: 4.2,
+      bestPlatform: "Instagram",
+      weeklyEvolution: "+18% vs período anterior",
+      platforms: [
+        { name: "LinkedIn", reach: 32000 },
+        { name: "Instagram", reach: 58000 },
+        { name: "TikTok", reach: 18000 },
+        { name: "Blog", reach: 8000 },
+      ],
+    };
+
+    // ================== UTIL ==================
+
+    function formatDate(iso) {
+      const d = new Date(iso);
+      return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+    }
+
+    function updateTopbarTitle(pageId) {
+      const map = {
+        home: "Home",
+        generate: "Gerar Conteúdo",
+        publications: "Minhas Publicações",
+        brandIdentity: "Identidade da Marca",
+        approvals: "Aprovações",
+        metrics: "Métricas",
+        settings: "Configurações",
+      };
+      const el = document.getElementById("topbar-title");
+      if (el) el.textContent = map[pageId] || "Contentum";
+    }
+
+    // ================== NAVIGAÇÃO ==================
+
+    const navItems = document.querySelectorAll(".nav-item");
+    navItems.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const pageId = btn.getAttribute("data-page");
+        if (!pageId) return;
+
+        // ativa nav
+        navItems.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        // mostra página
+        document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
+        const page = document.getElementById("page-" + pageId);
+        if (page) page.classList.add("active");
+
+        updateTopbarTitle(pageId);
+      });
+    });
+
+    // ================== HOME ==================
+
+    function renderBrandSummary() {
+      const el = document.getElementById("brand-summary");
+      if (!el) return;
+      el.innerHTML = `
+        <div><strong>${BRAND_PROFILE.name}</strong></div>
+        <div style="margin-top:4px;">
+          <span style="color: var(--text-soft); font-size: 12px;">Website: </span>
+          <span style="font-size:12px;">${BRAND_PROFILE.website}</span>
+        </div>
+        <div style="margin-top:2px;">
+          <span style="color: var(--text-soft); font-size: 12px;">Instagram: </span>
+          <span style="font-size:12px;">${BRAND_PROFILE.instagram}</span>
+        </div>
+        <div style="margin-top:8px; font-size:13px;">
+          <strong>ICP:</strong> ${BRAND_PROFILE.icp}
+        </div>
+        <div style="margin-top:6px; font-size:13px;">
+          <strong>Tom de voz:</strong> ${BRAND_PROFILE.toneOfVoice}
+        </div>
+        <div style="margin-top:6px; font-size:13px;">
+          <strong>Objetivos:</strong> ${BRAND_PROFILE.objectives}
+        </div>
+        <div style="margin-top:8px; font-size:12px; color: var(--text-soft);">
+          Pilares de conteúdo detectados:
+        </div>
+        <div class="pill-row">
+          ${BRAND_PROFILE.pillars
+          .map((p) => `<span class="pill pill-strong">${p}</span>`)
+          .join("")}
+        </div>
+      `;
+    }
+
+    function renderPipelineStatus() {
+      const el = document.getElementById("pipeline-status");
+      if (!el) return;
+
+      const total = CONTENT_ITEMS.length;
+      const gerados = CONTENT_ITEMS.filter((c) => c.status === "Gerado").length;
+      const aprovados = CONTENT_ITEMS.filter((c) => c.status === "Aprovado").length;
+      const publicados = CONTENT_ITEMS.filter((c) => c.status === "Publicado").length;
+
+      el.innerHTML = `
+        <span class="pill pill-strong">Total: ${total}</span>
+        <span class="pill">Gerados: ${gerados}</span>
+        <span class="pill">Aprovados: ${aprovados}</span>
+        <span class="pill">Publicados: ${publicados}</span>
+      `;
+    }
+
+    function renderMetricsSummary() {
+      const el = document.getElementById("metrics-summary");
+      if (!el) return;
+      el.innerHTML = `
+        <div style="font-size:13px;">
+          <div><strong>Alcance total (30 dias):</strong> ${METRICS.totalReach.toLocaleString(
+        "pt-BR"
+      )}</div>
+          <div style="margin-top:4px;">
+            <strong>Engajamento médio:</strong> ${METRICS.avgEngagementRate.toFixed(1)}%
+          </div>
+          <div style="margin-top:4px;">
+            <strong>Melhor plataforma:</strong> ${METRICS.bestPlatform}
+          </div>
+          <div style="margin-top:6px; color: #4ade80;">
+            ${METRICS.weeklyEvolution}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHomeLatest() {
+      const tbody = document.querySelector("#home-latest-table tbody");
+      if (!tbody) return;
+      const latest = [...CONTENT_ITEMS].sort(
+        (a, b) => new Date(b.date) - new Date(a.date)
+      );
+      tbody.innerHTML = latest
+        .slice(0, 5)
+        .map(
+          (c) => `
+          <tr>
+            <td>${c.platform}</td>
+            <td>${c.title}</td>
+            <td>
+              <span class="status-pill status-${c.status}">
+                ${c.status}
+              </span>
+            </td>
+            <td>${formatDate(c.date)}</td>
+            <td style="text-align:right;">
+              <button class="btn btn-ghost btn-sm" data-action="details" data-id="${c.id
+            }">
+                Ver detalhes
+              </button>
+            </td>
+          </tr>
+        `
+        )
+        .join("");
+    }
+
+    // ================== GERAR CONTEÚDO ==================
+
+    const btnGerar = document.getElementById("btn-gerar");
+    const btnRefinarGeo = document.getElementById("btn-refinar-geo");
+    const btnSalvarRascunho = document.getElementById("btn-salvar-rascunho");
+
+    if (btnGerar) {
+      btnGerar.addEventListener("click", () => {
+        const tipo = document.getElementById("tipo-conteudo").value;
+        const plataforma = document.getElementById("plataforma").value;
+        const objetivo = document.getElementById("objetivo").value || "não definido";
+        const cta =
+          document.getElementById("cta").value ||
+          "Entre em contato para saber mais 🚀";
+        const brief = document.getElementById("brief").value;
+
+        const originalArea = document.getElementById("conteudo-original");
+        const geoArea = document.getElementById("conteudo-geo");
+
+        const mockText = `📌 ${tipo} – ${plataforma}
+
+[INTRODUÇÃO]
+Mostre rapidamente a dor da audiência e conecte com a realidade de PMEs.
+
+[CORPO]
+• Explique por que isso acontece na prática.
+• Mostre 2 ou 3 erros comuns que atrapalham o resultado.
+• Dê um exemplo simples ou mini case.
+
+[CTA]
+${cta}
+
+[OBJETIVO]
+${objetivo}
+
+[OBS]
+Conteúdo gerado em modo demonstração. Ajuste tom, exemplos e CTA conforme a oferta atual.${brief ? "\n\n[CONTEXT0]\n" + brief : ""
+          }`;
+
+        originalArea.value = mockText;
+        geoArea.value = "";
+
+        btnRefinarGeo.disabled = false;
+        btnSalvarRascunho.disabled = false;
+
+        // adiciona no histórico (Gerado)
+        const newItem = {
+          id: String(Date.now()),
+          title: `${tipo} - ${plataforma} (demo)`,
+          platform: plataforma,
+          status: "Gerado",
+          date: new Date().toISOString().slice(0, 10),
+          snippet:
+            "Conteúdo gerado via protótipo. Ajuste e refine conforme necessidade.",
+          objective,
+          cta,
+          geoScore: {
+            clarity: 7.5,
+            relevance: 8.0,
+            engagement: 7.2,
+            ctaStrength: 7.4,
+            risk: 1,
+          },
+        };
+        CONTENT_ITEMS.unshift(newItem);
+        renderAll();
+        alert(
+          "Conteúdo gerado (mock). Veja a área abaixo e a listagem em 'Publicações'."
+        );
+      });
+    }
+
+    if (btnRefinarGeo) {
+      btnRefinarGeo.addEventListener("click", () => {
+        const originalArea = document.getElementById("conteudo-original");
+        const geoArea = document.getElementById("conteudo-geo");
+        if (!originalArea.value.trim()) {
+          alert("Gere uma versão original primeiro.");
+          return;
+        }
+        const base = originalArea.value;
+        const refined = base
+          .replace("[INTRODUÇÃO]", "[INTRODUÇÃO OTIMIZADA]")
+          .replace("[CORPO]", "[CORPO COM STORYTELLING]")
+          .replace("[CTA]", "[CTA OTIMIZADO]");
+
+        geoArea.value =
+          refined +
+          "\n\n[CAMADAS GEO]\n✓ StorytellingAgent\n✓ ClarityAgent\n✓ PersuasionAgent\n✓ ToneFixAgent\n✓ SectorLanguageAgent";
+      });
+    }
+
+    if (btnSalvarRascunho) {
+      btnSalvarRascunho.addEventListener("click", () => {
+        alert("No sistema real, isso salvaria o rascunho em ContentHistory.");
+      });
+    }
+
+    // ================== PUBLICAÇÕES ==================
+
+    const filterButtons = document.querySelectorAll(".filter-btn");
+
+    function renderPublications(filterPlatform = "all") {
+      const tbody = document.querySelector("#publications-table tbody");
+      if (!tbody) return;
+
+      const items =
+        filterPlatform === "all"
+          ? CONTENT_ITEMS
+          : CONTENT_ITEMS.filter((c) => c.platform === filterPlatform);
+
+      tbody.innerHTML = items
+        .map(
+          (c) => `
+          <tr>
+            <td>${c.platform}</td>
+            <td>${c.title}</td>
+            <td>
+              <span class="status-pill status-${c.status}">
+                ${c.status}
+              </span>
+            </td>
+            <td>${formatDate(c.date)}</td>
+            <td style="text-align:right;">
+              <button class="btn btn-ghost btn-sm" data-action="details" data-id="${c.id
+            }">
+                Ver detalhes
+              </button>
+            </td>
+          </tr>
+        `
+        )
+        .join("");
+    }
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const filter = btn.getAttribute("data-filter");
+        filterButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderPublications(filter);
+      });
+    });
+
+    // delegação: clique em "Ver detalhes" em qualquer tabela
+    document.body.addEventListener("click", (e) => {
+      const target = e.target;
+      if (target.matches("button[data-action='details']")) {
+        const id = target.getAttribute("data-id");
+        openDetailsModal(id);
+      }
+    });
+
+    // ================== APROVAÇÕES ==================
+
+    function renderApprovals() {
+      const tbody = document.querySelector("#approvals-table tbody");
+      if (!tbody) return;
+      const pendentes = CONTENT_ITEMS.filter(
+        (c) => c.status === "Gerado" || c.status === "Aprovado"
+      );
+      if (!pendentes.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="4" style="color: var(--text-soft); font-size:13px;">
+              Nenhum conteúdo pendente de aprovação no momento.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = pendentes
+        .map(
+          (c) => `
+          <tr data-id="${c.id}">
+            <td>${c.platform}</td>
+            <td>${c.title}</td>
+            <td>
+              <span class="status-pill status-${c.status}">
+                ${c.status}
+              </span>
+            </td>
+            <td>
+              <button class="btn btn-ghost btn-sm" data-approve="${c.id}">
+                ✅ Aprovar
+              </button>
+              <button class="btn btn-ghost btn-sm" data-reject="${c.id}">
+                ❌ Reprovar
+              </button>
+            </td>
+          </tr>
+        `
+        )
+        .join("");
+    }
+
+    document
+      .getElementById("approvals-table")
+      ?.addEventListener("click", (e) => {
+        const target = e.target;
+        if (target.matches("button[data-approve]")) {
+          const id = target.getAttribute("data-approve");
+          const item = CONTENT_ITEMS.find((c) => c.id === id);
+          if (item) {
+            item.status = "Aprovado";
+            renderAll();
+            alert("Conteúdo aprovado (mock). Próximo passo: publicação multicanal.");
+          }
+        } else if (target.matches("button[data-reject]")) {
+          const id = target.getAttribute("data-reject");
+          const idx = CONTENT_ITEMS.findIndex((c) => c.id === id);
+          if (idx >= 0) {
+            CONTENT_ITEMS.splice(idx, 1);
+            renderAll();
+            alert("Conteúdo removido da fila (mock).");
+          }
+        }
+      });
+
+    // ================== IDENTIDADE MARCA ==================
+
+    function renderBrandIdentity() {
+      const el = document.getElementById("brand-identity-main");
+      if (!el) return;
+      el.innerHTML = `
+        <div style="font-size:14px; font-weight:500;">${BRAND_PROFILE.name}</div>
+        <div style="margin-top:4px; font-size:13px;">
+          <strong>Website:</strong> ${BRAND_PROFILE.website}
+        </div>
+        <div style="margin-top:2px; font-size:13px;">
+          <strong>Instagram:</strong> ${BRAND_PROFILE.instagram}
+        </div>
+        <div style="margin-top:8px; font-size:13px;">
+          <strong>ICP:</strong> ${BRAND_PROFILE.icp}
+        </div>
+        <div style="margin-top:8px; font-size:13px;">
+          <strong>Tom de voz sugerido:</strong> ${BRAND_PROFILE.toneOfVoice}
+        </div>
+        <div style="margin-top:8px; font-size:13px;">
+          <strong>Pilares de conteúdo:</strong>
+        </div>
+        <div class="pill-row" style="margin-top:4px;">
+          ${BRAND_PROFILE.pillars
+          .map((p) => `<span class="pill pill-strong">${p}</span>`)
+          .join("")}
+        </div>
+      `;
+
+      document.getElementById("editor-tone").value = BRAND_PROFILE.toneOfVoice;
+      document.getElementById("editor-objectives").value =
+        BRAND_PROFILE.objectives;
+      document.getElementById("editor-platforms").value =
+        "LinkedIn, Instagram, Blog, Newsletter";
+      document.getElementById("editor-frequency").value = "5x por semana";
+    }
+
+    const btnSaveEditorial = document.getElementById("btn-save-editorial");
+    if (btnSaveEditorial) {
+      btnSaveEditorial.addEventListener("click", () => {
+        const feedback = document.getElementById("editor-save-feedback");
+        if (feedback) {
+          feedback.textContent =
+            "Configurações editoriais salvas (mock). No sistema real, isso iria para EditorialConfig.";
+          setTimeout(() => {
+            feedback.textContent = "";
+          }, 2600);
+        }
+      });
+    }
+
+    // ================== MÉTRICAS ==================
+
+    function renderMetricsCards() {
+      const totalReach = document.getElementById("metric-totalReach");
+      const engagement = document.getElementById("metric-engagement");
+      const bestPlatform = document.getElementById("metric-bestPlatform");
+      const weekly = document.getElementById("metric-weekly");
+
+      if (totalReach) {
+        totalReach.innerHTML = `
+          <div class="metric-label">Alcance total</div>
+          <div class="metric-value">${METRICS.totalReach.toLocaleString(
+          "pt-BR"
+        )}</div>
+          <div class="metric-trend positive">${METRICS.weeklyEvolution}</div>
+        `;
+      }
+      if (engagement) {
+        engagement.innerHTML = `
+          <div class="metric-label">Engajamento médio</div>
+          <div class="metric-value">${METRICS.avgEngagementRate.toFixed(
+          1
+        )}%</div>
+          <div class="metric-trend positive">Acima da média de PMEs B2B</div>
+        `;
+      }
+      if (bestPlatform) {
+        bestPlatform.innerHTML = `
+          <div class="metric-label">Melhor plataforma</div>
+          <div class="metric-value">${METRICS.bestPlatform}</div>
+          <div class="metric-trend">Baseado em engajamento por alcance</div>
+        `;
+      }
+      if (weekly) {
+        weekly.innerHTML = `
+          <div class="metric-label">Posts / semana</div>
+          <div class="metric-value">12</div>
+          <div class="metric-trend positive">Meta batida nesta semana</div>
+        `;
+      }
+    }
+
+    function renderMetricsBars() {
+      const container = document.getElementById("metrics-bars");
+      if (!container) return;
+
+      const max = Math.max(...METRICS.platforms.map((p) => p.reach));
+      container.innerHTML = METRICS.platforms
+        .map((p) => {
+          const perc = (p.reach / max) * 100;
+          return `
+          <div class="bar-row">
+            <div class="bar-label">${p.name}</div>
+            <div class="bar-track">
+              <div class="bar-fill" style="transform: scaleX(${perc / 100});"></div>
+            </div>
+            <div class="bar-value">${p.reach / 1000}k</div>
+          </div>
+        `;
+        })
+        .join("");
+    }
+
+    // ================== MODAL DETALHES ==================
+
+    const modalBackdrop = document.getElementById("details-modal-backdrop");
+    const modalCloseBtn = document.getElementById("modal-close");
+
+    function openDetailsModal(id) {
+      const item = CONTENT_ITEMS.find((c) => c.id === id);
+      if (!item) return;
+
+      document.getElementById("modal-title").textContent = item.title;
+      document.getElementById("modal-meta").innerHTML = `
+        <span>Plataforma: <strong>${item.platform}</strong></span>
+        <span>•</span>
+        <span>Status: <strong>${item.status}</strong></span>
+        <span>•</span>
+        <span>Data: ${formatDate(item.date)}</span>
+      `;
+      document.getElementById("modal-content-text").textContent =
+        item.snippet +
+        "\n\n[OBJETIVO]\n" +
+        (item.objective || "não definido") +
+        "\n\n[CTA]\n" +
+        (item.cta || "—");
+
+      const sc = item.geoScore || {
+        clarity: 7.5,
+        relevance: 7.5,
+        engagement: 7.5,
+        ctaStrength: 7.5,
+        risk: 2,
+      };
+
+      document.getElementById("modal-scorecard").innerHTML = `
+        <div class="score-grid">
+          <div class="score-item">
+            <div class="score-label">Clarity Score</div>
+            <div class="score-value">${sc.clarity.toFixed(1)}/10</div>
+          </div>
+          <div class="score-item">
+            <div class="score-label">Relevance Score</div>
+            <div class="score-value">${sc.relevance.toFixed(1)}/10</div>
+          </div>
+          <div class="score-item">
+            <div class="score-label">Engagement Score</div>
+            <div class="score-value">${sc.engagement.toFixed(1)}/10</div>
+          </div>
+          <div class="score-item">
+            <div class="score-label">CTA Strength</div>
+            <div class="score-value">${sc.ctaStrength.toFixed(1)}/10</div>
+          </div>
+          <div class="score-item">
+            <div class="score-label">Risk Score</div>
+            <div class="score-value">${sc.risk.toFixed(1)}/10</div>
+          </div>
+        </div>
+      `;
+
+      modalBackdrop.classList.add("active");
+    }
+
+    function closeDetailsModal() {
+      modalBackdrop.classList.remove("active");
+    }
+
+    if (modalCloseBtn) {
+      modalCloseBtn.addEventListener("click", closeDetailsModal);
+    }
+
+    if (modalBackdrop) {
+      modalBackdrop.addEventListener("click", (e) => {
+        if (e.target === modalBackdrop) closeDetailsModal();
+      });
+    }
+
+    // ================== RENDER GERAL ==================
+
+    function renderAll() {
+      renderBrandSummary();
+      renderPipelineStatus();
+      renderMetricsSummary();
+      renderHomeLatest();
+      renderPublications();
+      renderApprovals();
+      renderBrandIdentity();
+      renderMetricsCards();
+      renderMetricsBars();
+    }
+
+    renderAll();
+  </script>
+</body>
+
+</html>
